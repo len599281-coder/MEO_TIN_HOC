@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng ghi chú Mẹo học Tin học</title>
+    <style>
+        :root {
+            --cream: #fffaf2;
+            --paper: #fffdf8;
+            --ink: #4a3f38;
+            --muted: #94877d;
+            --line: #eadfd2;
+            --peach: #f6b993;
+            --peach-dark: #df9270;
+            --pink: #f4d4d0;
+            --sage: #cbd7b7;
+            --blue: #c8dce7;
+            --yellow: #f3df9c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 15% 15%, rgba(246, 185, 147, 0.14), transparent 24rem),
+                linear-gradient(135deg, #fffaf2 0%, #fdf6ea 100%);
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: 0;
+            word-spacing: normal;
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 230px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            padding: 28px 20px 20px;
+            border-right: 1px solid var(--line);
+            background: rgba(255, 253, 248, 0.82);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin: 0 8px 28px;
+        }
+
+        .cat-mark {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border: 2px solid #6b5d52;
+            border-radius: 50%;
+            background: #fff;
+            overflow: visible;
+        }
+
+        .avatar-button {
+            display: grid;
+            place-items: center;
+            border: 2px solid rgba(255, 255, 255, 0.92);
+            color: #4a3f38;
+            background: linear-gradient(135deg, #ffe5cf, #f7b9b3);
+            box-shadow: 0 6px 16px rgba(223, 146, 112, 0.22);
+            font-size: 25px;
+            line-height: 1;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .avatar-button:hover {
+            transform: translateY(-2px) rotate(-4deg);
+            box-shadow: 0 9px 20px rgba(223, 146, 112, 0.28);
+        }
+
+        .avatar-button::before,
+        .avatar-button::after {
+            content: none !important;
+        }
+
+        .current-avatar {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+            font-size: 25px;
+            line-height: 1;
+            text-align: center;
+        }
+
+        .cat-mark::before,
+        .cat-mark::after {
+            content: "";
+            position: absolute;
+            top: -7px;
+            width: 13px;
+            height: 13px;
+            border: 2px solid #6b5d52;
+            background: #fff;
+            transform: rotate(45deg);
+            z-index: -1;
+        }
+
+        .cat-mark::before {
+            left: 4px;
+        }
+
+        .cat-mark::after {
+            right: 4px;
+        }
+
+        .cat-face {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cat-face::before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #6b5d52;
+            box-shadow: 13px 0 #6b5d52;
+            transform: translate(-6px, -3px);
+        }
+
+        .brand strong {
+            display: block;
+            font-size: 17px;
+            letter-spacing: 0.2px;
+        }
+
+        .brand span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .nav {
+            display: grid;
+            gap: 6px;
+        }
+
+        .nav-button {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border: 0;
+            border-radius: 12px;
+            color: #756960;
+            background: transparent;
+            text-align: left;
+        }
+
+        .nav-button.active,
+        .nav-button:hover {
+            color: #8b5d4c;
+            background: #f8e5d9;
+        }
+
+        .nav-icon {
+            width: 22px;
+            height: 22px;
+            display: inline-grid;
+            place-items: center;
+            border: 1.5px solid currentColor;
+            border-radius: 7px;
+            font-size: 13px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+        }
+
+        .new-note {
+            width: 100%;
+            height: 48px;
+            border: 0;
+            border-radius: 14px;
+            color: #fff;
+            background: var(--peach-dark);
+            box-shadow: 0 8px 20px rgba(223, 146, 112, 0.22);
+            font-weight: 700;
+        }
+
+        .new-note:hover {
+            background: #d78362;
+        }
+
+        .main {
+            min-width: 0;
+            padding: 28px 36px 40px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: min(430px, 55%);
+        }
+
+        .study-button {
+            flex: 0 0 auto;
+            height: 44px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 12px;
+            color: #fff;
+            background: #6f8e7d;
+            box-shadow: 0 8px 18px rgba(111, 142, 125, 0.18);
+            font-weight: 700;
+        }
+
+        .study-button:hover {
+            background: #5d7d6b;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 0;
+            word-spacing: normal;
+            font-variant-ligatures: none;
+        }
+
+        .topbar h1 span {
+            color: var(--peach-dark);
+        }
+
+        .search {
+            position: relative;
+            width: 100%;
+        }
+
+        .search input {
+            width: 100%;
+            height: 44px;
+            padding: 0 42px 0 16px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            outline: none;
+            color: var(--ink);
+            background: rgba(255, 255, 255, 0.78);
+        }
+
+        .search input:focus {
+            border-color: var(--peach);
+            box-shadow: 0 0 0 3px rgba(246, 185, 147, 0.16);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 15px;
+            top: 12px;
+            color: var(--muted);
+        }
+
+        .pinned-label {
+            margin: 0 0 12px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .pinned-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .note-card {
+            position: relative;
+            min-height: 190px;
+            padding: 22px 22px 18px;
+            border: 1px solid rgba(234, 223, 210, 0.72);
+            border-radius: 18px;
+            box-shadow: 0 10px 26px rgba(115, 90, 69, 0.06);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .note-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 30px rgba(115, 90, 69, 0.11);
+        }
+
+        .note-card {
+            cursor: pointer;
+        }
+
+        .note-card.peach { background: #fae0cf; }
+        .note-card.sage { background: #e8edda; }
+        .note-card.pink { background: #f6dfdc; }
+        .note-card.blue { background: #e1edf2; }
+        .note-card.yellow { background: #f7edc9; }
+
+        .note-card h2 {
+            margin: 0 0 10px;
+            padding-right: 30px;
+            font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+            font-size: 21px;
+            line-height: 1.25;
+            letter-spacing: 0;
+            word-spacing: normal;
+            font-variant-ligatures: none;
+        }
+
+        .note-card p {
+            margin: 0;
+            color: #76695f;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .note-image {
+            display: block;
+            width: 100%;
+            height: 180px;
+            margin: 14px 0 50px;
+            border: 1px solid rgba(234, 223, 210, 0.9);
+            border-radius: 12px;
+            object-fit: cover;
+            background: #fff;
+            cursor: zoom-in;
+        }
+
+        .note-card.with-image {
+            min-height: 330px;
+        }
+
+        .pin {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 28px;
+            height: 28px;
+            border: 0;
+            border-radius: 50%;
+            color: #9a806d;
+            background: rgba(255, 255, 255, 0.58);
+        }
+
+        .card-footer {
+            position: absolute;
+            left: 22px;
+            right: 22px;
+            bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #9a8d82;
+            font-size: 11px;
+        }
+
+        .tags {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tag {
+            padding: 5px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.64);
+        }
+
+        .list-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .list-header .pinned-label {
+            margin: 0;
+        }
+
+        .sort {
+            border: 0;
+            color: var(--muted);
+            background: transparent;
+            font-size: 12px;
+        }
+
+        .notes-list {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .notes-list .note-card {
+            min-height: 150px;
+            padding-bottom: 46px;
+        }
+
+        .empty {
+            display: none;
+            padding: 40px 20px;
+            border: 1px dashed var(--line);
+            border-radius: 18px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(74, 63, 56, 0.24);
+            backdrop-filter: blur(5px);
+            z-index: 30;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .image-modal {
+            position: relative;
+            width: min(1100px, 96vw);
+            max-height: 92vh;
+            padding: 14px;
+            border-radius: 16px;
+            background: var(--paper);
+            box-shadow: 0 24px 60px rgba(74, 63, 56, 0.24);
+        }
+
+        .image-modal img {
+            display: block;
+            width: 100%;
+            max-height: calc(92vh - 28px);
+            object-fit: contain;
+            cursor: zoom-out;
+        }
+
+        .close-image {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: 50%;
+            color: #fff;
+            background: rgba(74, 63, 56, 0.72);
+            font-size: 20px;
+            line-height: 36px;
+            z-index: 2;
+        }
+
+        .avatar-modal {
+            width: min(520px, 100%);
+            padding: 24px;
+            border-radius: 22px;
+            background: var(--paper);
+            box-shadow: 0 24px 60px rgba(74, 63, 56, 0.22);
+        }
+
+        .avatar-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .avatar-modal h2 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 24px;
+        }
+
+        .close-avatar {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            color: var(--ink);
+            background: #fff;
+            font-size: 20px;
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .avatar-option {
+            position: relative;
+            aspect-ratio: 1;
+            display: grid;
+            place-items: center;
+            border: 2px solid transparent;
+            border-radius: 18px;
+            background: var(--avatar-bg, #ffe7d7);
+            font-size: 34px;
+            box-shadow: 0 7px 16px rgba(115, 90, 69, 0.08);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .avatar-option:hover,
+        .avatar-option.selected {
+            transform: translateY(-4px) scale(1.04);
+            border-color: #df9270;
+            box-shadow: 0 12px 22px rgba(223, 146, 112, 0.2);
+        }
+
+        .avatar-option.selected::after {
+            content: "✓";
+            position: absolute;
+            right: 7px;
+            bottom: 7px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            color: #fff;
+            background: #6f8e7d;
+            font-size: 12px;
+            line-height: 18px;
+            text-align: center;
+        }
+
+        .study-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(55, 48, 43, 0.46);
+            backdrop-filter: blur(8px);
+            z-index: 20;
+        }
+
+        .study-modal-backdrop.open {
+            display: flex;
+        }
+
+        .study-reader {
+            width: min(760px, 100%);
+            max-height: 88vh;
+            overflow: auto;
+            border-radius: 22px;
+            background: #fffdf8;
+            box-shadow: 0 30px 70px rgba(74, 63, 56, 0.25);
+        }
+
+        .study-progress {
+            height: 5px;
+            overflow: hidden;
+            border-radius: 22px 22px 0 0;
+            background: #eee6dc;
+        }
+
+        .study-progress span {
+            display: block;
+            height: 100%;
+            width: 0;
+            background: #df9270;
+            transition: width 0.25s ease;
+        }
+
+        .study-reader-main {
+            padding: 28px 32px 24px;
+        }
+
+        .study-reader-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .study-reader h2 {
+            margin: 0;
+            max-width: 620px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 30px;
+            line-height: 1.25;
+        }
+
+        .close-study {
+            flex: 0 0 auto;
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            color: var(--ink);
+            background: #fff;
+            font-size: 20px;
+        }
+
+        .study-content {
+            margin: 22px 0;
+            color: #64584f;
+            font-size: 18px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .study-image {
+            display: none;
+            width: 100%;
+            max-height: 280px;
+            margin: 18px 0;
+            border-radius: 14px;
+            object-fit: contain;
+            cursor: zoom-in;
+        }
+
+        .study-reader-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+        }
+
+        .study-count {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .study-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .study-nav button {
+            height: 42px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            color: var(--ink);
+            background: #fff;
+        }
+
+        .study-nav button:last-child {
+            border: 0;
+            color: #fff;
+            background: #6f8e7d;
+        }
+
+        .modal {
+            width: min(520px, 100%);
+            padding: 24px;
+            border-radius: 20px;
+            background: var(--paper);
+            box-shadow: 0 24px 60px rgba(74, 63, 56, 0.18);
+        }
+
+        .modal h2 {
+            margin: 0 0 18px;
+            font-family: "Segoe UI", "Trebuchet MS", Arial, sans-serif;
+            letter-spacing: 0;
+            word-spacing: normal;
+            font-variant-ligatures: none;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+            background: #fff;
+            color: var(--ink);
+        }
+
+        .field input {
+            height: 42px;
+            padding: 0 12px;
+        }
+
+        .field textarea {
+            min-height: 120px;
+            resize: vertical;
+            padding: 12px;
+            font-family: Consolas, "Courier New", monospace;
+            white-space: pre-wrap;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal-actions button {
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 10px;
+        }
+
+        .cancel {
+            border: 1px solid var(--line);
+            background: #fff;
+        }
+
+        .save {
+            border: 0;
+            color: #fff;
+            background: var(--peach-dark);
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            .app {
+                grid-template-columns: 82px minmax(0, 1fr);
+            }
+
+            .sidebar {
+                padding-inline: 12px;
+            }
+
+            .brand {
+                justify-content: center;
+                margin-inline: 0;
+            }
+
+            .brand div:last-child,
+            .nav-button span:last-child,
+            .new-note span {
+                display: none;
+            }
+
+            .nav-button {
+                justify-content: center;
+                padding: 0;
+            }
+
+            .main {
+                padding-inline: 24px;
+            }
+
+            .notes-list {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 620px) {
+            .app {
+                display: block;
+            }
+
+            .sidebar {
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                height: 72px;
+                flex-direction: row;
+                align-items: center;
+                padding: 10px 14px;
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .brand {
+                margin: 0 12px 0 0;
+            }
+
+            .cat-mark {
+                width: 40px;
+                height: 40px;
+            }
+
+            .nav {
+                display: flex;
+                flex: 1;
+            }
+
+            .nav-button {
+                width: 44px;
+            }
+
+            .sidebar-footer {
+                margin: 0 0 0 auto;
+            }
+
+            .new-note {
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+            }
+
+            .main {
+                padding: 22px 16px 30px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar-actions {
+                width: 100%;
+            }
+
+            .avatar-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .study-button {
+                display: none;
+            }
+
+            .study-modal-backdrop {
+                padding: 10px;
+            }
+
+            .study-reader-main {
+                padding: 22px 18px 18px;
+            }
+
+            .study-reader h2 {
+                font-size: 24px;
+            }
+
+            .study-content {
+                font-size: 16px;
+            }
+
+            .topbar h1 {
+                font-size: 28px;
+            }
+
+            .search {
+                width: 100%;
+            }
+
+            .pinned-grid,
+            .notes-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SUA_GIAO_DIEN: Thay doi thanh ben va cac nut dieu huong tai day. -->
+    <div class="app">
+        <aside class="sidebar">
+            <!-- SUA_NHAN_HIEU: Thay doi ten va mo ta bang o phan brand ben duoi. -->
+            <div class="brand">
+                <button class="cat-mark avatar-button" id="openAvatar" type="button" title="Chọn avatar" aria-label="Chọn avatar">
+                    <span class="current-avatar" id="currentAvatar">🐱</span>
+                </button>
+                <div>
+                    <strong>Mẹo Học Tin Học</strong>
+                    <span>Ghi nhớ kiến thức & code</span>
+                </div>
+            </div>
+
+            <nav class="nav" aria-label="Điều hướng">
+                <button class="nav-button active" type="button" data-filter="all">
+                    <span class="nav-icon">⌂</span><span>Tất cả ghi chú</span>
+                </button>
+                <button class="nav-button" type="button" data-filter="pinned">
+                    <span class="nav-icon">★</span><span>Được ghim</span>
+                </button>
+                <button class="nav-button" type="button" data-filter="laptrinh">
+                    <span class="nav-icon">&lt;/&gt;</span><span>Lập trình</span>
+                </button>
+                <button class="nav-button" type="button" data-filter="coban">
+                    <span class="nav-icon">⌨</span><span>Kiến thức cơ bản</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="new-note" id="newNote" type="button"><span>＋ Tạo ghi chú mới</span></button>
+            </div>
+        </aside>
+
+        <main class="main">
+            <!-- SUA_TIEU_DE: Thay doi tieu de va placeholder tim kiem tai day. -->
+            <header class="topbar">
+                <h1>Bảng ghi chú Mẹo học Tin học</h1>
+                <div class="topbar-actions">
+                    <button class="study-button" id="startStudy" type="button">Chế độ học</button>
+                    <label class="search">
+                        <input id="searchInput" type="search" placeholder="Tìm mẹo hoặc đoạn code...">
+                        <span class="search-icon" aria-hidden="true">⌕</span>
+                    </label>
+                </div>
+            </header>
+
+            <section id="pinnedSection">
+                <p class="pinned-label">Ghim</p>
+                <div class="pinned-grid" id="pinnedGrid"></div>
+            </section>
+
+            <section>
+                <div class="list-header">
+                    <p class="pinned-label">Tất cả ghi chú</p>
+                    <button class="sort" id="sortButton" type="button">Mới nhất ↓</button>
+                </div>
+                <div class="notes-list" id="notesList"></div>
+                <div class="empty" id="emptyState">Chưa có ghi chú tin học nào.</div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-backdrop" id="modalBackdrop">
+        <!-- THEM_THAO_TAC: Them truong nhap lieu moi trong form nay neu can. -->
+        <form class="modal" id="noteForm">
+            <h2>Tạo ghi chú tin học</h2>
+            <div class="field">
+                <label for="noteTitle">Tiêu đề</label>
+                <input id="noteTitle" required maxlength="60" placeholder="Nhập tiêu đề">
+            </div>
+            <div class="field">
+                <label for="noteContent">Nội dung</label>
+                <textarea id="noteContent" required maxlength="500" placeholder="Viết mẹo học, ghi chú hoặc đoạn code..."></textarea>
+            </div>
+            <div class="field">
+                <label for="noteCategory">Danh mục</label>
+                <input id="noteCategory" value="Tin học" placeholder="Ví dụ: Lập trình, Mạng, Thuật toán">
+            </div>
+            <div class="modal-actions">
+                <button class="cancel" id="cancelButton" type="button">Hủy</button>
+                <button class="save" type="submit">Lưu ghi chú</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-backdrop" id="imageBackdrop" aria-hidden="true">
+        <div class="image-modal" role="dialog" aria-modal="true" aria-label="Anh ghi chu">
+            <button class="close-image" id="closeImage" type="button" aria-label="Dong anh">&times;</button>
+            <img id="zoomedImage" src="" alt="">
+        </div>
+    </div>
+
+    <div class="modal-backdrop" id="avatarBackdrop" aria-hidden="true">
+        <div class="avatar-modal" role="dialog" aria-modal="true" aria-label="Chọn avatar">
+            <div class="avatar-modal-head">
+                <h2>Chọn avatar của bạn</h2>
+                <button class="close-avatar" id="closeAvatar" type="button" aria-label="Đóng">&times;</button>
+            </div>
+            <div class="avatar-grid" id="avatarGrid"></div>
+        </div>
+    </div>
+
+    <div class="study-modal-backdrop" id="studyBackdrop" aria-hidden="true">
+        <article class="study-reader" role="dialog" aria-modal="true" aria-label="Chế độ học tập">
+            <div class="study-progress"><span id="studyProgress"></span></div>
+            <div class="study-reader-main">
+                <div class="study-reader-head">
+                    <h2 id="studyTitle"></h2>
+                    <button class="close-study" id="closeStudy" type="button" aria-label="Thoát chế độ học">&times;</button>
+                </div>
+                <p class="study-content" id="studyContent"></p>
+                <img class="study-image" id="studyImage" src="" alt="">
+                <div class="study-reader-tools">
+                    <span class="study-count" id="studyCount"></span>
+                    <div class="study-nav">
+                        <button id="previousStudy" type="button">← Trước</button>
+                        <button id="nextStudy" type="button">Tiếp theo →</button>
+                    </div>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <script>
+        // SUA_DU_LIEU: Chinh sua luc luu ghi chu bang localStorage trong cac ham ben duoi.
+        const studyNotes = [
+            { id: 101, title: "Cấu trúc tài liệu HTML", content: "<!DOCTYPE html> là dòng khai báo tài liệu, không phải phần tử HTML.\n<html lang=\"vi\"> là thẻ gốc. lang=\"vi\" chỉ định ngôn ngữ tiếng Việt.\n<head> chứa thông tin trang và dữ liệu cho trình duyệt.\n<meta charset=\"UTF-8\"> đặt bộ mã ký tự.\n<title>Trang web của tôi</title> đặt tiêu đề trang.\n</head>\n<body> chứa nội dung hiển thị.</body>\n</html>", category: "Tin học", color: "peach", pinned: true, date: "HTML", image: "images/ANH6.jpg" },
+            { id: 102, title: "Thẻ tiêu đề và đoạn văn", content: "<h1> đến <h6> là thẻ tiêu đề. h1 lớn nhất và h6 nhỏ nhất.\n<p> là thẻ đoạn văn.\nDùng thẻ đóng </h1> hoặc </p> để kết thúc thẻ đôi.", category: "Tin học", color: "sage", pinned: true, date: "HTML", image: "images/ANH2.jpg" },
+            { id: 103, title: "Liên kết và hình ảnh", content: "<a href=\"dia-chi\">Nội dung liên kết</a> tạo liên kết.\n<img src=\"ANH1.jpg\" width=\"300\" height=\"200\" alt=\"Mô tả ảnh\">\n- src: đường dẫn ảnh\n- width: chiều rộng\n- height: chiều cao\n- alt: mô tả ảnh\nimg là thẻ đơn.", category: "Lập trình", color: "pink", pinned: false, date: "HTML", image: "images/ANH1.jpg" },
+            { id: 104, title: "Iframe, đường kẻ và xuống dòng", content: "<iframe src=\"trang.html\" width=\"600\" height=\"400\" title=\"Nội dung nhúng\"></iframe> hiển thị nội dung từ trang khác.\n- src: đường dẫn nội dung\n- width: chiều rộng\n- height: chiều cao\n- title: tên khung\n<hr> tạo đường kẻ ngang.\n<br> xuống dòng.\niframe, dl, ul, ol, table, form, label, select, textarea, a, p, h1-h6 là thẻ đôi. meta, img, hr, br, input là thẻ đơn.", category: "Lập trình", color: "blue", pinned: false, date: "HTML", image: "images/ANH6.jpg" },
+            { id: 105, title: "Danh sách mô tả", content: "<dl>\n  <dt>Tiêu đề mục</dt>\n  <dd>Nội dung mô tả của mục</dd>\n</dl>\n- dl: danh sách mô tả\n- dt: tiêu đề của mục\n- dd: nội dung mô tả", category: "Tin học", color: "yellow", pinned: false, date: "HTML", image: "images/ANH2.jpg" },
+            { id: 106, title: "Danh sách không thứ tự và có thứ tự", content: "<ul>\n  <li>Mục thứ nhất</li>\n  <li>Mục thứ hai</li>\n</ul>\nul tạo danh sách không thứ tự, thường có dấu chấm.\n\n<ol>\n  <li>Mục thứ nhất</li>\n  <li>Mục thứ hai</li>\n</ol>\nol tạo danh sách có thứ tự, thường đánh số.\nli là thẻ đặt từng mục.", category: "Tin học", color: "peach", pinned: false, date: "HTML", image: "images/ANH2.jpg" },
+            { id: 107, title: "Bảng trong HTML", content: "<table>\n  <tr>\n    <th>Tiêu đề cột</th>\n    <th>Tiêu đề cột</th>\n  </tr>\n  <tr>\n    <td>Dữ liệu</td>\n    <td>Dữ liệu</td>\n  </tr>\n</table>\n- table: bảng\n- tr: hàng\n- th: tiêu đề cột\n- td: ô dữ liệu\n- colspan: gộp nhiều cột\n- rowspan: gộp nhiều hàng", category: "Tin học", color: "blue", pinned: true, date: "HTML", image: "images/ANH2.jpg" },
+            { id: 108, title: "Biểu mẫu nhập liệu", content: "<form>\n  <label for=\"ten\">Họ và tên:</label>\n  <input type=\"text\" id=\"ten\" name=\"ten\">\n\n  <textarea id=\"ghi-chu\" name=\"ghi-chu\" rows=\"4\" cols=\"40\"></textarea>\n\n  <select name=\"lop\">\n    <option value=\"10\">Lớp 10</option>\n    <option value=\"11\">Lớp 11</option>\n  </select>\n</form>\n- form: biểu mẫu\n- label: nhãn cho trường nhập\n- textarea: nhập văn bản dài\n- select: danh sách lựa chọn\n- option: một mục lựa chọn", category: "Lập trình", color: "pink", pinned: true, date: "HTML", image: "images/ANH3.jpg" },
+            { id: 109, title: "Các loại thẻ input", content: "<input type=\"text\" name=\"hoten\" value=\"\">\nNhập họ và tên.\n\n<input type=\"number\" name=\"tuoi\">\nNhập số.\n\n<input type=\"password\" name=\"matkhau\">\nNhập mật khẩu và che ký tự.\n\n<input type=\"radio\" name=\"gioitinh\" value=\"Nam\"> Nam\n<input type=\"radio\" name=\"gioitinh\" value=\"Nữ\"> Nữ\nRadio dùng để chọn một giá trị trong nhóm.\n\n<input type=\"checkbox\" name=\"mon\" value=\"Tin học\"> Tin học\nCheckbox dùng để chọn có hoặc không, có thể chọn nhiều.\n\n<input type=\"submit\" value=\"Gửi thông tin\">\nTạo nút gửi dữ liệu cho form.", category: "Lập trình", color: "yellow", pinned: true, date: "HTML", image: "images/ANH6.jpg" },
+            { id: 110, title: "id và class", content: "id là mã định danh duy nhất cho mỗi phần tử trong trang.\nTrong CSS, id được chọn bằng dấu #.\nVí dụ: #tieude { color: red; }\n\nclass là tên lớp dùng để nhóm các phần tử có cùng kiểu dáng hoặc chức năng.\nTrong CSS, class được chọn bằng dấu .\nVí dụ: .doanvan { line-height: 2em; }", category: "HTML & CSS", color: "peach", pinned: true, date: "ID và class", image: "images/ANH1.jpg" },
+            { id: 111, title: "line-height và text-align", content: "line-height: 3; đặt chiều cao dòng bằng 3 lần cỡ chữ hiện thời.\np { line-height: 2em; } đặt chiều cao dòng bằng 2 lần cỡ chữ.\np { line-height: 200%; } chiều cao dòng bằng 200% cỡ chữ.\n\ntext-align căn chữ trong phần tử:\np { text-align: left; } căn trái\np { text-align: center; } căn giữa\np { text-align: right; } căn phải\np { text-align: justify; } căn đều hai bên", category: "CSS", color: "sage", pinned: false, date: "CSS", image: "images/ANH1.jpg" },
+            { id: 112, title: "text-indent", content: "text-indent thụt dòng đầu tiên của đoạn văn:\np { text-indent: 10px; }\np { text-indent: 2em; }\np { text-indent: 5%; }\n\nCác thuộc tính CSS khác:\n- width: chiều rộng\n- height: chiều cao\n- margin: khoảng cách ngoài\n- padding: khoảng đệm trong\n- border: đường viền\n- border-style: kiểu viền\n- border-width: độ dày viền\n- border-color: màu viền", category: "CSS", color: "blue", pinned: false, date: "CSS", image: "images/ANH5.jpg" },
+            { id: 113, title: "Thuộc tính CSS cơ bản", content: "width: đặt chiều rộng phần tử.\nheight: đặt chiều cao phần tử.\nmargin: tạo khoảng cách bên ngoài phần tử.\npadding: tạo khoảng đệm bên trong phần tử.\n\nborder-style: solid, dashed, dotted, double...\nborder-width: độ dày viền.\nborder-color: màu viền.\n\nVí dụ:\np { border-style: solid; border-width: 2px; border-color: red; }", category: "CSS", color: "yellow", pinned: false, date: "CSS", image: "images/ANH4.jpg" },
+            { id: 114, title: "color và background", content: "color đặt màu chữ.\ncolor: red;\n\nbackground đặt màu nền.\nbackground: lightblue;\n\nVí dụ:\np { color: blue; background: yellow; }", category: "CSS", color: "peach", pinned: false, date: "CSS", image: "images/ANH4.jpg" }
+        ];
+
+        const savedNotes = JSON.parse(localStorage.getItem("meo-ghi-nho"));
+        let notes = Array.isArray(savedNotes) ? savedNotes : [];
+        studyNotes.forEach(studyNote => {
+            const existingIndex = notes.findIndex(note => Number(note.id) === studyNote.id);
+            if (existingIndex === -1) {
+                notes.push(studyNote);
+            } else {
+                notes[existingIndex] = studyNote;
+            }
+        });
+        saveNotes();
+        let activeFilter = "all";
+        let newestFirst = true;
+
+        const pinnedGrid = document.getElementById("pinnedGrid");
+        const notesList = document.getElementById("notesList");
+        const pinnedSection = document.getElementById("pinnedSection");
+        const emptyState = document.getElementById("emptyState");
+        const searchInput = document.getElementById("searchInput");
+        const modalBackdrop = document.getElementById("modalBackdrop");
+        const imageBackdrop = document.getElementById("imageBackdrop");
+        const zoomedImage = document.getElementById("zoomedImage");
+        const studyBackdrop = document.getElementById("studyBackdrop");
+        const studyTitle = document.getElementById("studyTitle");
+        const studyContent = document.getElementById("studyContent");
+        const studyImage = document.getElementById("studyImage");
+        const studyCount = document.getElementById("studyCount");
+        const studyProgress = document.getElementById("studyProgress");
+        let studyIndex = 0;
+        let studyNotesForSession = [];
+
+        const avatars = [
+            { emoji: "🐱", name: "Mèo dễ thương", color: "#ffe1d2" },
+            { emoji: "🐼", name: "Gấu trúc hiền lành", color: "#edf0f2" },
+            { emoji: "🦊", name: "Cáo tinh nghịch", color: "#ffd7aa" },
+            { emoji: "🐸", name: "Ếch vui vẻ", color: "#d8ecc4" },
+            { emoji: "😎", name: "Ngầu cool", color: "#bcdcea" },
+            { emoji: "🤖", name: "Robot thông minh", color: "#d2e2ef" },
+            { emoji: "🦄", name: "Kỳ lân mơ mộng", color: "#ead9f5" },
+            { emoji: "😈", name: "Nhí nhố dáng dận", color: "#f1c8c8" },
+            { emoji: "👻", name: "Ma nhỏ hài hước", color: "#dce5f5" },
+            { emoji: "😇", name: "Thiên thần chăm học", color: "#f7edbd" }
+        ];
+
+        let selectedAvatar = localStorage.getItem("meo-hoc-avatar") || "🐱";
+        const avatarBackdrop = document.getElementById("avatarBackdrop");
+        const avatarGrid = document.getElementById("avatarGrid");
+        const currentAvatar = document.getElementById("currentAvatar");
+
+        function renderAvatars() {
+            currentAvatar.textContent = selectedAvatar;
+            avatarGrid.innerHTML = avatars.map(avatar => `
+                <button
+                    class="avatar-option${avatar.emoji === selectedAvatar ? " selected" : ""}"
+                    type="button"
+                    style="--avatar-bg: ${avatar.color}"
+                    data-avatar="${avatar.emoji}"
+                    title="${avatar.name}"
+                    aria-label="${avatar.name}"
+                >
+                    ${avatar.emoji}
+                </button>
+            `).join("");
+
+            avatarGrid.querySelectorAll(".avatar-option").forEach(button => {
+                button.addEventListener("click", () => {
+                    selectedAvatar = button.dataset.avatar;
+                    localStorage.setItem("meo-hoc-avatar", selectedAvatar);
+                    currentAvatar.textContent = selectedAvatar;
+                    renderAvatars();
+                    closeAvatarModal();
+                });
+            });
+        }
+
+        function openAvatarModal() {
+            renderAvatars();
+            avatarBackdrop.classList.add("open");
+            avatarBackdrop.setAttribute("aria-hidden", "false");
+        }
+
+        function closeAvatarModal() {
+            avatarBackdrop.classList.remove("open");
+            avatarBackdrop.setAttribute("aria-hidden", "true");
+        }
+
+        function escapeHtml(value) {
+            const div = document.createElement("div");
+            div.textContent = value;
+            return div.innerHTML;
+        }
+
+        function saveNotes() {
+            localStorage.setItem("meo-ghi-nho", JSON.stringify(notes));
+        }
+
+        // SUA_THE_GHI_CHU: Thay doi cau truc va cach hien thi mot ghi chu tai day.
+        function cardTemplate(note) {
+            return `
+                <article class="note-card ${note.color}${note.image ? " with-image" : ""}" data-id="${note.id}">
+                    <button class="pin" type="button" title="${note.pinned ? "Bỏ ghim" : "Ghim ghi chú"}" aria-label="${note.pinned ? "Bỏ ghim" : "Ghim ghi chú"}">
+                        ${note.pinned ? "★" : "☆"}
+                    </button>
+                    <h2>${escapeHtml(note.title)}</h2>
+                    <p>${escapeHtml(note.content)}</p>
+                    ${note.image ? `<img class="note-image" src="${escapeHtml(note.image)}" alt="${escapeHtml(note.title)}" title="Nhấn để phóng to">` : ""}
+                    <div class="card-footer">
+                        <div class="tags"><span class="tag">${escapeHtml(note.category)}</span></div>
+                        <span>${note.date}</span>
+                    </div>
+                </article>
+            `;
+        }
+
+        function matchesFilter(note) {
+            const query = searchInput.value.trim().toLowerCase();
+            const matchesSearch = !query ||
+                note.title.toLowerCase().includes(query) ||
+                note.content.toLowerCase().includes(query) ||
+                note.category.toLowerCase().includes(query);
+
+            if (!matchesSearch) return false;
+            if (activeFilter === "pinned") return note.pinned;
+            if (activeFilter === "laptrinh") return note.category.toLowerCase().includes("lập trình");
+            if (activeFilter === "coban") {
+                return note.category.toLowerCase().includes("cơ bản") ||
+                    note.category.toLowerCase().includes("tin học");
+            }
+            return true;
+        }
+
+        function render() {
+            const visible = notes.filter(matchesFilter);
+            const pinned = visible.filter(note => note.pinned);
+            const others = visible.filter(note => !note.pinned);
+
+            pinnedGrid.innerHTML = pinned.map(cardTemplate).join("");
+            notesList.innerHTML = (newestFirst ? others : [...others].reverse()).map(cardTemplate).join("");
+            pinnedSection.style.display = pinned.length ? "block" : "none";
+            emptyState.style.display = visible.length ? "none" : "block";
+
+            document.querySelectorAll(".pin").forEach(button => {
+                button.addEventListener("click", event => {
+                    event.stopPropagation();
+                    const card = button.closest(".note-card");
+                    const note = notes.find(item => item.id === Number(card.dataset.id));
+                    note.pinned = !note.pinned;
+                    saveNotes();
+                    render();
+                });
+            });
+
+            document.querySelectorAll(".note-card").forEach(card => {
+                card.addEventListener("click", event => {
+                    if (event.target.classList.contains("pin") ||
+                        event.target.classList.contains("note-image")) return;
+                    const visible = notes.filter(matchesFilter);
+                    const noteId = Number(card.dataset.id);
+                    const index = visible.findIndex(note => note.id === noteId);
+                    if (index >= 0) openStudy(index);
+                });
+            });
+
+            document.querySelectorAll(".note-image").forEach(image => {
+                image.addEventListener("click", () => {
+                    zoomedImage.src = image.src;
+                    zoomedImage.alt = image.alt;
+                    imageBackdrop.classList.add("open");
+                    imageBackdrop.setAttribute("aria-hidden", "false");
+                });
+            });
+        }
+
+        document.getElementById("newNote").addEventListener("click", () => {
+            modalBackdrop.classList.add("open");
+            document.getElementById("noteTitle").focus();
+        });
+
+        document.getElementById("cancelButton").addEventListener("click", () => {
+            modalBackdrop.classList.remove("open");
+        });
+
+        modalBackdrop.addEventListener("click", event => {
+            if (event.target === modalBackdrop) modalBackdrop.classList.remove("open");
+        });
+
+        function closeImageModal() {
+            imageBackdrop.classList.remove("open");
+            imageBackdrop.setAttribute("aria-hidden", "true");
+            zoomedImage.src = "";
+        }
+
+        document.getElementById("closeImage").addEventListener("click", closeImageModal);
+        imageBackdrop.addEventListener("click", event => {
+            if (event.target === imageBackdrop) closeImageModal();
+        });
+        zoomedImage.addEventListener("click", closeImageModal);
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape" && imageBackdrop.classList.contains("open")) {
+                closeImageModal();
+            }
+            if (event.key === "Escape" && avatarBackdrop.classList.contains("open")) {
+                closeAvatarModal();
+            }
+            if (event.key === "Escape" && studyBackdrop.classList.contains("open")) {
+                closeStudy();
+            }
+            if (studyBackdrop.classList.contains("open") && event.key === "ArrowRight") {
+                showNextStudy();
+            }
+            if (studyBackdrop.classList.contains("open") && event.key === "ArrowLeft") {
+                showPreviousStudy();
+            }
+        });
+
+        document.getElementById("noteForm").addEventListener("submit", event => {
+            // THEM_THONG_TIN_GHI_CHU: Thay doi cac truong du lieu moi cua ghi chu tai day.
+            event.preventDefault();
+            const title = document.getElementById("noteTitle").value.trim();
+            const content = document.getElementById("noteContent").value.trim();
+            const category = document.getElementById("noteCategory").value.trim() || "Tin học";
+            if (!title || !content) return;
+
+            const colors = ["peach", "sage", "pink", "blue", "yellow"];
+            notes.unshift({
+                id: Date.now(),
+                title,
+                content,
+                category,
+                color: colors[notes.length % colors.length],
+                pinned: false,
+                date: "Hôm nay"
+            });
+            saveNotes();
+            event.target.reset();
+            document.getElementById("noteCategory").value = "Tin học";
+            modalBackdrop.classList.remove("open");
+            render();
+        });
+
+        document.querySelectorAll(".nav-button").forEach(button => {
+            button.addEventListener("click", () => {
+                document.querySelectorAll(".nav-button").forEach(item => item.classList.remove("active"));
+                button.classList.add("active");
+                activeFilter = button.dataset.filter;
+                render();
+            });
+        });
+
+        searchInput.addEventListener("input", render);
+
+        document.getElementById("sortButton").addEventListener("click", event => {
+            newestFirst = !newestFirst;
+            event.target.textContent = newestFirst ? "Mới nhất ↓" : "Cũ nhất ↓";
+            render();
+        });
+
+        function openStudy(startIndex = 0) {
+            studyNotesForSession = notes.filter(matchesFilter);
+            if (!studyNotesForSession.length) return;
+            studyIndex = Math.max(0, Math.min(startIndex, studyNotesForSession.length - 1));
+            studyBackdrop.classList.add("open");
+            studyBackdrop.setAttribute("aria-hidden", "false");
+            renderStudyNote();
+        }
+
+        function closeStudy() {
+            studyBackdrop.classList.remove("open");
+            studyBackdrop.setAttribute("aria-hidden", "true");
+        }
+
+        function renderStudyNote() {
+            const note = studyNotesForSession[studyIndex];
+            studyTitle.textContent = note.title;
+            studyContent.textContent = note.content;
+            studyCount.textContent = `${studyIndex + 1} / ${studyNotesForSession.length} - ${note.category}`;
+            studyProgress.style.width = `${((studyIndex + 1) / studyNotesForSession.length) * 100}%`;
+
+            if (note.image) {
+                studyImage.src = note.image;
+                studyImage.alt = note.title;
+                studyImage.style.display = "block";
+            } else {
+                studyImage.removeAttribute("src");
+                studyImage.style.display = "none";
+            }
+
+            document.getElementById("previousStudy").disabled = studyIndex === 0;
+            document.getElementById("nextStudy").textContent =
+                studyIndex === studyNotesForSession.length - 1 ? "Hoàn thành ✓" : "Tiếp theo →";
+        }
+
+        function showPreviousStudy() {
+            if (studyIndex > 0) {
+                studyIndex -= 1;
+                renderStudyNote();
+            }
+        }
+
+        function showNextStudy() {
+            if (studyIndex < studyNotesForSession.length - 1) {
+                studyIndex += 1;
+                renderStudyNote();
+            } else {
+                closeStudy();
+            }
+        }
+
+        document.getElementById("startStudy").addEventListener("click", () => openStudy());
+        document.getElementById("closeStudy").addEventListener("click", closeStudy);
+        document.getElementById("previousStudy").addEventListener("click", showPreviousStudy);
+        document.getElementById("nextStudy").addEventListener("click", showNextStudy);
+
+        studyBackdrop.addEventListener("click", event => {
+            if (event.target === studyBackdrop) closeStudy();
+        });
+
+        studyImage.addEventListener("click", () => {
+            zoomedImage.src = studyImage.src;
+            zoomedImage.alt = studyImage.alt;
+            imageBackdrop.classList.add("open");
+            imageBackdrop.setAttribute("aria-hidden", "false");
+        });
+
+        document.getElementById("openAvatar").addEventListener("click", openAvatarModal);
+        document.getElementById("closeAvatar").addEventListener("click", closeAvatarModal);
+        avatarBackdrop.addEventListener("click", event => {
+            if (event.target === avatarBackdrop) closeAvatarModal();
+        });
+
+        renderAvatars();
+        render();
+    </script>
+</body>
+</html>
